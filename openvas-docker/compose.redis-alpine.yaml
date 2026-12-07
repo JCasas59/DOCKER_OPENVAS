@@ -1,0 +1,17 @@
+# Alternativa para redis-server.
+# Úsalo SOLO si la descarga de la imagen redis-server de Greenbone falla siempre con:
+#   "unexpected commit digest ... failed precondition"
+# (suele deberse a un firewall/IPS de la red que corta esa capa).
+#
+# Uso:
+#   docker compose -f compose.yaml -f compose.redis-alpine.yaml up -d
+
+services:
+  redis-server:
+    image: redis:7-alpine
+    command:
+      - /bin/sh
+      - -c
+      - |
+        rm -f /run/redis/redis.sock
+        exec redis-server --port 0 --unixsocket /run/redis/redis.sock --unixsocketperm 777 --databases 1025 --timeout 0 --maxclients 10000 --save "" --appendonly no
